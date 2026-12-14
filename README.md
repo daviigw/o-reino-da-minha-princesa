@@ -69,3 +69,11 @@ Se o Git pedir autenticação, use um token pessoal do GitHub no lugar da senha.
 - Cada jogador recebe seu próprio veículo; gerar outro substitui o anterior.
 - O assento usa controles padrão de VehicleSeat. O carro voador recebe impulso vertical simples ao acelerar.
 - Protótipo inicial: física e aparência ainda serão refinadas no Roblox Studio.
+
+
+## Atualização 4 — Ursinhos falantes e habitat do pinguim
+- Jardim com três ursinhos interativos: Pudim, Algodão e Moranguinho.
+- Ao interagir, cada ursinho mostra uma fala na tela e tem movimento suave de idle.
+- Habitat gelado com piso, paredes de gelo, lago congelado, cristais e pinguim interativo.
+- Visitar o pinguim conclui os desejos `penguin` e `penguin_room` na sessão.
+- O progresso segue temporário até a implementação de DataStore.

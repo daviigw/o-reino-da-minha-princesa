@@ -290,6 +290,179 @@ local function createVehicleDisplays(parent)
     end
 end
 
+local TweenService = game:GetService("TweenService")
+
+local function addFloatingLabel(part, title, subtitle, color)
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "CharacterLabel"
+    billboard.Size = UDim2.fromOffset(220, 62)
+    billboard.StudsOffset = Vector3.new(0, 3.2, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = part
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = title .. "\n" .. subtitle
+    label.TextColor3 = color
+    label.TextStrokeTransparency = 0.35
+    label.TextScaled = true
+    label.Font = Enum.Font.GothamBold
+    label.Parent = billboard
+end
+
+local function makeTeddy(parent, name, position, bodyColor, greeting)
+    local bear = Instance.new("Model")
+    bear.Name = name
+    bear.Parent = parent
+
+    local body = makePart(bear, "Body", Vector3.new(2.5, 2.5, 1.5),
+        position + Vector3.new(0, 1.8, 0), bodyColor)
+    body.Shape = Enum.PartType.Ball
+    local head = makePart(bear, "Head", Vector3.new(2.2, 2.2, 2.0),
+        position + Vector3.new(0, 3.7, 0), bodyColor)
+    head.Shape = Enum.PartType.Ball
+    bear.PrimaryPart = body
+
+    for side = -1, 1, 2 do
+        local ear = makePart(bear, "Ear", Vector3.new(0.85, 0.85, 0.7),
+            position + Vector3.new(side * 0.78, 4.55, 0), bodyColor)
+        ear.Shape = Enum.PartType.Ball
+        local eye = makePart(bear, "Eye", Vector3.new(0.22, 0.22, 0.12),
+            position + Vector3.new(side * 0.42, 3.9, -0.94), Color3.fromRGB(35, 25, 35))
+        eye.Shape = Enum.PartType.Ball
+    end
+
+    local muzzle = makePart(bear, "Muzzle", Vector3.new(0.75, 0.55, 0.35),
+        position + Vector3.new(0, 3.45, -1.02), Color3.fromRGB(255, 220, 225))
+    muzzle.Shape = Enum.PartType.Ball
+    local nose = makePart(bear, "Nose", Vector3.new(0.25, 0.2, 0.15),
+        position + Vector3.new(0, 3.55, -1.32), Color3.fromRGB(80, 45, 55))
+    nose.Shape = Enum.PartType.Ball
+
+    addFloatingLabel(head, name, "Pelúcia com vida própria", Color3.fromRGB(255, 220, 245))
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Conversar"
+    prompt.ObjectText = name
+    prompt.HoldDuration = 0.2
+    prompt.MaxActivationDistance = 10
+    prompt.Parent = head
+    prompt.Triggered:Connect(function(player)
+        print("[Ursinho] " .. player.Name .. ": " .. greeting)
+        local old = head:FindFirstChild("BearSpeech")
+        if old then old:Destroy() end
+        local speech = Instance.new("BillboardGui")
+        speech.Name = "BearSpeech"
+        speech.Size = UDim2.fromOffset(280, 70)
+        speech.StudsOffset = Vector3.new(0, 5, 0)
+        speech.AlwaysOnTop = true
+        speech.Parent = head
+        local bubble = Instance.new("TextLabel")
+        bubble.Size = UDim2.fromScale(1, 1)
+        bubble.BackgroundColor3 = Color3.fromRGB(255, 235, 247)
+        bubble.BackgroundTransparency = 0.08
+        bubble.TextColor3 = Color3.fromRGB(110, 45, 90)
+        bubble.TextWrapped = true
+        bubble.TextScaled = true
+        bubble.Font = Enum.Font.GothamBold
+        bubble.Text = greeting
+        bubble.Parent = speech
+        task.delay(4, function()
+            if speech.Parent then speech:Destroy() end
+        end)
+    end)
+
+    -- Movimento suave de respiração/vida própria.
+    local start = body.Position
+    local up = TweenService:Create(body, TweenInfo.new(1.3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Position = start + Vector3.new(0, 0.25, 0)})
+    up:Play()
+    return bear
+end
+
+local function createTeddyGarden(parent)
+    local area = Instance.new("Folder")
+    area.Name = "TalkingTeddyGarden"
+    area.Parent = parent
+
+    local platform = makePart(area, "TeddyPlatform", Vector3.new(34, 1, 20),
+        Vector3.new(-42, 0.1, 38), Color3.fromRGB(255, 205, 230), Enum.Material.SmoothPlastic)
+    local sign = makePart(area, "TeddySign", Vector3.new(20, 5, 0.8),
+        Vector3.new(-42, 4, 27), Color3.fromRGB(255, 160, 210))
+    addFloatingLabel(sign, "JARDIM DOS URSINHOS", "Chegue perto para conversar!", Color3.fromRGB(255, 255, 255))
+
+    makeTeddy(area, "Pudim", Vector3.new(-51, 0.8, 37), Color3.fromRGB(190, 125, 85),
+        "Oiii! Eu sou o Pudim. Quer um abraço? 🧸")
+    makeTeddy(area, "Algodão", Vector3.new(-42, 0.8, 37), Color3.fromRGB(245, 235, 245),
+        "Eu adoro histórias e noites estreladas!")
+    makeTeddy(area, "Moranguinho", Vector3.new(-33, 0.8, 37), Color3.fromRGB(255, 145, 185),
+        "Bem-vinda ao reino! Você está linda hoje!")
+end
+
+local function createPenguinRoom(parent)
+    local room = Instance.new("Folder")
+    room.Name = "PenguinIceRoom"
+    room.Parent = parent
+
+    local ice = Color3.fromRGB(165, 225, 255)
+    local snow = Color3.fromRGB(240, 250, 255)
+    makePart(room, "IceFloor", Vector3.new(34, 1, 30),
+        Vector3.new(43, 0.1, 39), snow, Enum.Material.Ice)
+    makePart(room, "BackIceWall", Vector3.new(34, 12, 1),
+        Vector3.new(43, 6, 54), ice, Enum.Material.Glass)
+    makePart(room, "LeftIceWall", Vector3.new(1, 12, 30),
+        Vector3.new(26, 6, 39), ice, Enum.Material.Glass)
+    makePart(room, "RightIceWall", Vector3.new(1, 12, 30),
+        Vector3.new(60, 6, 39), ice, Enum.Material.Glass)
+    makePart(room, "IceRoof", Vector3.new(34, 1, 30),
+        Vector3.new(43, 12, 39), snow, Enum.Material.Ice)
+
+    local pool = makePart(room, "FrozenPool", Vector3.new(12, 0.35, 7),
+        Vector3.new(43, 0.8, 46), Color3.fromRGB(90, 190, 240), Enum.Material.Ice)
+    pool.Transparency = 0.12
+
+    local penguin = Instance.new("Model")
+    penguin.Name = "Pinguim"
+    penguin.Parent = room
+    local body = makePart(penguin, "Body", Vector3.new(3, 4, 2.5),
+        Vector3.new(43, 3, 37), Color3.fromRGB(30, 40, 55))
+    body.Shape = Enum.PartType.Ball
+    penguin.PrimaryPart = body
+    local belly = makePart(penguin, "WhiteBelly", Vector3.new(2.1, 2.8, 0.45),
+        Vector3.new(43, 2.8, 35.8), snow)
+    belly.Shape = Enum.PartType.Ball
+    local beak = makePart(penguin, "Beak", Vector3.new(0.8, 0.45, 0.7),
+        Vector3.new(43, 3.3, 34.5), Color3.fromRGB(255, 170, 40))
+    beak.Shape = Enum.PartType.Wedge
+    for side = -1, 1, 2 do
+        local eye = makePart(penguin, "Eye", Vector3.new(0.2, 0.2, 0.12),
+            Vector3.new(43 + side * 0.48, 3.7, 34.65), Color3.fromRGB(15, 15, 20))
+        eye.Shape = Enum.PartType.Ball
+    end
+    addFloatingLabel(body, "Pinguim", "Seu amigo do gelo!", Color3.fromRGB(220, 245, 255))
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Fazer carinho"
+    prompt.ObjectText = "Pinguim"
+    prompt.HoldDuration = 0.3
+    prompt.MaxActivationDistance = 10
+    prompt.Parent = body
+    prompt.Triggered:Connect(function(player)
+        completeWish("penguin")
+        completeWish("penguin_room")
+        print("[Pinguim] " .. player.Name .. " visitou o habitat gelado!")
+    end)
+
+    -- Cristais decorativos de gelo.
+    for i = 1, 8 do
+        local crystal = makePart(room, "IceCrystal", Vector3.new(0.8, 3 + (i % 3), 0.8),
+            Vector3.new(29 + i * 4, 2, 51), ice, Enum.Material.Neon)
+        crystal.Shape = Enum.PartType.Ball
+        crystal.Transparency = 0.15
+    end
+end
+
 local function createStartingArea()
     local old = Workspace:FindFirstChild("KingdomStartingArea")
     if old then old:Destroy() end
@@ -336,6 +509,8 @@ local function createStartingArea()
 
     createCastle(area)
     createVehicleDisplays(area)
+    createTeddyGarden(area)
+    createPenguinRoom(area)
 
     -- Canteiros simétricos com rosas de várias cores.
     local colors = {
