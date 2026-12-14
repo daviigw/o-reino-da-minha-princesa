@@ -2,6 +2,12 @@
 
 Protótipo inicial cooperativo para Roblox, escrito em Luau.
 
+## O que já funciona (versão 2)
+- Castelo branco com quatro torres e LEDs vermelhos.
+- Praça de chegada com ponto de spawn.
+- Jardim com rosas coloridas.
+- Iluminação noturna rosada e placa de boas-vindas.
+
 ## O que já funciona
 - Lista central com os 27 pedidos da princesa.
 - Quadro de desejos na área inicial.
