@@ -134,6 +134,162 @@ local function createCastle(parent)
     text.Parent = gui
 end
 
+local function makeVehiclePart(model, name, size, offset, color, material, shape)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Size = size
+    part.CFrame = model.PrimaryPart.CFrame * CFrame.new(offset)
+    part.Color = color
+    part.Material = material or Enum.Material.SmoothPlastic
+    part.Anchored = false
+    part.CanCollide = true
+    if shape then part.Shape = shape end
+    part.Parent = model
+
+    local weld = Instance.new("WeldConstraint")
+    weld.Part0 = model.PrimaryPart
+    weld.Part1 = part
+    weld.Parent = part
+    return part
+end
+
+local function addDriverSeat(model, seatName, offset, seatColor)
+    local seat = Instance.new("VehicleSeat")
+    seat.Name = seatName
+    seat.Size = Vector3.new(2, 1, 2)
+    seat.CFrame = model.PrimaryPart.CFrame * CFrame.new(offset)
+    seat.Color = seatColor
+    seat.Anchored = false
+    seat.MaxSpeed = 0
+    seat.Parent = model
+
+    local weld = Instance.new("WeldConstraint")
+    weld.Part0 = model.PrimaryPart
+    weld.Part1 = seat
+    weld.Parent = seat
+    return seat
+end
+
+local function addVehiclePrompt(displayPart, displayName, spawnFunction)
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Receber"
+    prompt.ObjectText = displayName
+    prompt.HoldDuration = 0.5
+    prompt.MaxActivationDistance = 12
+    prompt.Parent = displayPart
+    prompt.Triggered:Connect(function(player)
+        spawnFunction(player)
+    end)
+end
+
+local function spawnRide(player, rideType)
+    local character = player.Character
+    local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+    if not rootPart then return end
+
+    local oldRide = Workspace:FindFirstChild("Ride_" .. player.UserId)
+    if oldRide then oldRide:Destroy() end
+
+    local model = Instance.new("Model")
+    model.Name = "Ride_" .. player.UserId
+    model.Parent = Workspace
+
+    local spawnCFrame = rootPart.CFrame * CFrame.new(0, 2, -12)
+    local base = Instance.new("Part")
+    base.Name = "Chassis"
+    base.Size = rideType == "Unicorn" and Vector3.new(4, 1.5, 6) or Vector3.new(5, 1, 8)
+    base.CFrame = spawnCFrame
+    base.Color = rideType == "Unicorn" and Color3.fromRGB(255, 160, 225) or Color3.fromRGB(255, 220, 245)
+    base.Material = Enum.Material.SmoothPlastic
+    base.Anchored = false
+    base.Parent = model
+    base:SetNetworkOwner(player)
+    model.PrimaryPart = base
+
+    if rideType == "Unicorn" then
+        makeVehiclePart(model, "Body", Vector3.new(3.4, 2.4, 4.5), Vector3.new(0, 1.6, 0), Color3.fromRGB(255, 245, 255))
+        makeVehiclePart(model, "Head", Vector3.new(2.2, 2.2, 2.2), Vector3.new(0, 3.1, -2.5), Color3.fromRGB(255, 245, 255), nil, Enum.PartType.Ball)
+        makeVehiclePart(model, "RainbowMane", Vector3.new(2.4, 0.7, 2.8), Vector3.new(0, 3.5, -1.2), Color3.fromRGB(255, 80, 180), Enum.Material.Neon)
+        makeVehiclePart(model, "Horn", Vector3.new(0.45, 2, 0.45), Vector3.new(0, 4.9, -3), Color3.fromRGB(255, 225, 90), Enum.Material.Neon)
+        local colors = {
+            Color3.fromRGB(255, 70, 100), Color3.fromRGB(255, 160, 60),
+            Color3.fromRGB(255, 235, 80), Color3.fromRGB(80, 220, 130),
+            Color3.fromRGB(80, 170, 255), Color3.fromRGB(180, 100, 255),
+        }
+        for i, color in ipairs(colors) do
+            makeVehiclePart(model, "RainbowTail" .. i, Vector3.new(0.45, 0.45, 2.2),
+                Vector3.new(-1.3 + (i - 1) * 0.52, 2.4, 2.8), color, Enum.Material.Neon)
+        end
+        for x = -1, 1, 2 do
+            for z = -1, 1, 2 do
+                makeVehiclePart(model, "Leg", Vector3.new(0.65, 2.3, 0.65),
+                    Vector3.new(x * 1.1, -0.3, z * 1.5), Color3.fromRGB(255, 245, 255))
+            end
+        end
+        addDriverSeat(model, "UnicornSeat", Vector3.new(0, 3, 0.4), Color3.fromRGB(255, 170, 220))
+    elseif rideType == "FlyingCar" then
+        makeVehiclePart(model, "CarBody", Vector3.new(5, 1.2, 7), Vector3.new(0, 1, 0), Color3.fromRGB(255, 110, 190))
+        makeVehiclePart(model, "Windshield", Vector3.new(4, 1.8, 2), Vector3.new(0, 2, -1.4), Color3.fromRGB(120, 220, 255), Enum.Material.Glass)
+        for x = -1, 1, 2 do
+            for z = -1, 1, 2 do
+                makeVehiclePart(model, "NeonThruster", Vector3.new(1, 0.5, 1),
+                    Vector3.new(x * 2.8, 0.1, z * 3.1), Color3.fromRGB(90, 220, 255), Enum.Material.Neon)
+            end
+        end
+        addDriverSeat(model, "PilotSeat", Vector3.new(0, 2.1, 1), Color3.fromRGB(255, 170, 220))
+    else -- XRE-inspired blocky motorcycle
+        makeVehiclePart(model, "BikeFrame", Vector3.new(1.1, 1.2, 4.5), Vector3.new(0, 1, 0), Color3.fromRGB(255, 90, 65))
+        for z = -1, 1, 2 do
+            local wheel = makeVehiclePart(model, "Wheel", Vector3.new(2.1, 2.1, 0.65),
+                Vector3.new(0, 0, z * 2.2), Color3.fromRGB(35, 35, 40), Enum.Material.Rubber, Enum.PartType.Cylinder)
+            wheel.CFrame = model.PrimaryPart.CFrame * CFrame.new(0, 0, z * 2.2) * CFrame.Angles(0, 0, math.rad(90))
+        end
+        makeVehiclePart(model, "Handlebar", Vector3.new(3, 0.25, 0.25), Vector3.new(0, 2, -1.7), Color3.fromRGB(220, 220, 230), Enum.Material.Metal)
+        addDriverSeat(model, "BikeSeat", Vector3.new(0, 2, 0.5), Color3.fromRGB(35, 35, 40))
+    end
+
+    -- Controles básicos: assento padrão do Roblox; carro voador ganha impulso vertical.
+    local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+    if seat then
+        local RunService = game:GetService("RunService")
+        local connection
+        connection = RunService.Heartbeat:Connect(function(dt)
+            if not model.Parent or not seat.Parent then
+                if connection then connection:Disconnect() end
+                return
+            end
+            if seat.Occupant then
+                local throttle = seat.ThrottleFloat
+                local steer = seat.SteerFloat
+                local speed = rideType == "FlyingCar" and 48 or 34
+                local vertical = rideType == "FlyingCar" and (throttle > 0 and 10 or 0) or 0
+                base.AssemblyLinearVelocity = base.CFrame.LookVector * throttle * speed + Vector3.new(0, vertical, 0)
+                if math.abs(steer) > 0.05 then
+                    base.CFrame = base.CFrame * CFrame.Angles(0, -steer * dt * 1.8, 0)
+                end
+            else
+                base.AssemblyLinearVelocity = base.AssemblyLinearVelocity * 0.92
+            end
+        end)
+    end
+end
+
+local function createVehicleDisplays(parent)
+    local displayData = {
+        {name = "RainbowUnicornStand", label = "UNICÓRNIO ARCO-ÍRIS", position = Vector3.new(-28, 2, 18), color = Color3.fromRGB(255, 120, 210), ride = "Unicorn"},
+        {name = "FlyingCarStand", label = "CARRO VOADOR", position = Vector3.new(0, 2, 48), color = Color3.fromRGB(100, 210, 255), ride = "FlyingCar"},
+        {name = "XREStand", label = "XRE", position = Vector3.new(28, 2, 18), color = Color3.fromRGB(255, 100, 75), ride = "XRE"},
+    }
+
+    for _, data in ipairs(displayData) do
+        local stand = makePart(parent, data.name, Vector3.new(8, 1, 8),
+            data.position, data.color, Enum.Material.Neon)
+        addVehiclePrompt(stand, data.label, function(player)
+            spawnRide(player, data.ride)
+        end)
+    end
+end
+
 local function createStartingArea()
     local old = Workspace:FindFirstChild("KingdomStartingArea")
     if old then old:Destroy() end
@@ -179,6 +335,7 @@ local function createStartingArea()
     spawn.Parent = area
 
     createCastle(area)
+    createVehicleDisplays(area)
 
     -- Canteiros simétricos com rosas de várias cores.
     local colors = {

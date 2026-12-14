@@ -61,3 +61,11 @@ Se o Git pedir autenticação, use um token pessoal do GitHub no lugar da senha.
 2. Transformar os demais desejos em itens e missões reais.
 3. Adicionar salvamento persistente com DataStore (feito no servidor).
 4. Criar sistemas de pets, veículos, roupas e regiões.
+
+
+## Atualização 3 — Veículos e montarias
+- Três plataformas interativas aparecem na praça: unicórnio arco-íris, carro voador e XRE.
+- O jogador usa o ProximityPrompt para receber sua montaria/veículo.
+- Cada jogador recebe seu próprio veículo; gerar outro substitui o anterior.
+- O assento usa controles padrão de VehicleSeat. O carro voador recebe impulso vertical simples ao acelerar.
+- Protótipo inicial: física e aparência ainda serão refinadas no Roblox Studio.
